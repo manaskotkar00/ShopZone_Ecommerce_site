@@ -1,0 +1,82 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopZone - Shop smart, spend less{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+<body>
+{% block header %}
+<div class="announce">Free delivery on every order. 7-day easy returns.</div>
+<header class="site-header">
+    <div class="header-inner">
+        <a href="{% url 'home' %}" class="logo">Shop<span>Zone</span></a>
+        <form action="{% url 'home' %}" method="get" class="search-bar" role="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" name="q" placeholder="Search for products..." value="{{ query|default:'' }}" aria-label="Search products">
+            <button type="submit">Search</button>
+        </form>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <nav class="nav-links" id="nav-links">
+            {% if user.is_authenticated %}
+                <span class="user-chip"><span class="avatar">{{ user.username|slice:":1"|upper }}</span>{{ user.first_name|default:user.username }}</span>
+                {% if user.is_staff %}<a href="{% url 'seller_dashboard' %}" class="store-link">🏪 Store{% if pending_orders %} <span class="cart-badge">{{ pending_orders }}</span>{% endif %}</a>{% endif %}
+                <a href="{% url 'orders' %}">My orders</a>
+                <a href="{% url 'wishlist' %}">♡ Wishlist{% if wishlist_count %} ({{ wishlist_count }}){% endif %}</a>
+                <a href="{% url 'compare' %}">⇄ Compare{% if compare_count %} ({{ compare_count }}){% endif %}</a>
+                <a href="{% url 'cart' %}" class="cart-link">🛒 Cart <span class="cart-badge">{{ cart_count }}</span></a>
+                <a href="{% url 'logout' %}">Log out</a>
+            {% else %}
+                <a href="{% url 'compare' %}">⇄ Compare{% if compare_count %} ({{ compare_count }}){% endif %}</a>
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'signup' %}" class="btn btn-small">Sign up</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+<div class="cat-bar">
+    <div class="cat-inner">
+        <a href="{% url 'home' %}" class="{% if not selected_category and not query %}active{% endif %}">All products</a>
+        <a href="{% url 'budget' %}">₹ Budget Mode</a>
+        {% for cat in categories %}
+            <a href="{% url 'home' %}?category={{ cat.slug }}" class="{% if selected_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% if messages %}
+<div class="toasts" id="toasts">
+    {% for msg in messages %}<div class="toast {{ msg.tags }}">{{ msg }}</div>{% endfor %}
+</div>
+{% endif %}
+
+{% block main %}
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+{% endblock %}
+
+{% block footer %}
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div>
+            <a href="{% url 'home' %}" class="logo">Shop<span>Zone</span></a>
+            <p>Shop smart, stay in budget, never overpay. Built with Django.</p>
+        </div>
+        <div><h4>Shop</h4>{% for cat in categories %}<a href="{% url 'home' %}?category={{ cat.slug }}">{{ cat.name }}</a>{% endfor %}</div>
+        <div><h4>Account</h4><a href="{% url 'orders' %}">My orders</a><a href="{% url 'cart' %}">Cart</a><a href="{% url 'login' %}">Log in</a></div>
+        <div><h4>Our promise</h4><span>Free delivery</span><span>7-day returns</span><span>Honest prices</span></div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 ShopZone. All rights reserved.</div>
+</footer>
+{% endblock %}
+<script src="{% static 'store/js/main.js' %}"></script>
+</body>
+</html>

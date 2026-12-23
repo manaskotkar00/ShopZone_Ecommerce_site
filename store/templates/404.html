@@ -1,0 +1,5 @@
+{% extends 'store/base.html' %}
+{% block title %}Page not found - ShopZone{% endblock %}
+{% block content %}
+<div class="empty"><div class="big">🧭</div><h3>We couldn't find that page</h3><p>The link may be old, or the product is no longer available.</p><a href="{% url 'home' %}" class="btn">Back to shop</a></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'store/base.html' %}
+{% block title %}My wishlist - ShopZone{% endblock %}
+{% block content %}
+<h1 class="page-title">My wishlist</h1>
+{% if products %}
+<div class="product-grid">{% for product in products %}{% include 'store/_card.html' %}{% endfor %}</div>
+{% else %}
+<div class="empty"><div class="big">♡</div><h3>Your wishlist is empty</h3><p>Tap the heart on any product to save it for later.</p><a href="{% url 'home' %}" class="btn">Browse products</a></div>
+{% endif %}
+{% endblock %}

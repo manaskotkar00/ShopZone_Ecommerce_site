@@ -1,0 +1,32 @@
+{% extends 'store/seller/base.html' %}
+{% block seller %}
+<h1 class="page-title">Orders</h1>
+<div class="tabs">
+    {% for key, label, n in tabs %}<a href="?status={{ key }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" class="{% if status == key %}on{% endif %}">{{ label }} <span>{{ n }}</span></a>{% endfor %}
+</div>
+<form method="get" class="inline-search">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search order #, customer, city or pincode">
+    <button class="btn btn-small" type="submit">Search</button>
+    <a class="btn btn-small btn-outline" href="?{% if qs %}{{ qs }}&amp;{% endif %}export=csv">Download CSV</a>
+</form>
+<div class="panel table-scroll" style="padding:0">
+<table class="data-table">
+    <tr><th>Order</th><th>Customer</th><th>Ship to</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr>
+    {% for o in page_obj %}
+    <tr><td><b>#{{ o.id }}</b><br><span class="muted small">{{ o.created_at|date:"d M, h:i A" }}</span></td>
+        <td>{{ o.full_name }}<br><span class="muted small">@{{ o.user.username }}</span></td>
+        <td>{{ o.city }} - {{ o.pincode }}</td><td>{{ o.item_count }}</td><td>₹{{ o.total_amount }}</td>
+        <td><span class="status status-{{ o.status }}">{{ o.status }}</span></td>
+        <td><a class="btn btn-small btn-outline" href="{% url 'seller_order_detail' o.pk %}">{% if o.status == 'Pending' %}Review{% else %}Open{% endif %}</a></td></tr>
+    {% empty %}<tr><td colspan="7" class="muted" style="padding:28px;text-align:center">No orders match.</td></tr>{% endfor %}
+</table>
+</div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination">
+    {% if page_obj.has_previous %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">‹ Prev</a>{% endif %}
+    <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next ›</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

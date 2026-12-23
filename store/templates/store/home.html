@@ -1,0 +1,120 @@
+{% extends 'store/base.html' %}
+{% block content %}
+{% if not filters_active and page_obj.number == 1 %}
+<section class="hero">
+    <div><h1>Honest prices. Real savings.</h1>
+    <p>See the original price and what you save, before you add to cart.</p>
+    <a href="#products" class="btn">Shop all products</a></div>
+    <div class="hero-tags" aria-hidden="true"><span>🎧</span><span>👟</span><span>⌚</span></div>
+</section>
+<nav class="cat-tiles" aria-label="Shop by category">
+    {% for cat in categories %}<a href="{% url 'home' %}?category={{ cat.slug }}#products">{{ cat.name }}</a>{% endfor %}
+</nav>
+<section class="features">
+    <div class="feature"><div class="ico">🚚</div><div><b>Free delivery</b><span>On every order</span></div></div>
+    <div class="feature"><div class="ico">🔒</div><div><b>Secure checkout</b><span>Your data stays safe</span></div></div>
+    <div class="feature"><div class="ico">↩️</div><div><b>Easy returns</b><span>7-day return policy</span></div></div>
+    <div class="feature"><div class="ico">⇄</div><div><b>Compare products</b><span>Side by side, up to 3</span></div></div>
+</section>
+{% endif %}
+
+{% if deals and page_obj.number == 1 %}
+<section class="deals"><h2>Top deals</h2>
+    <div class="product-grid">{% for product in deals %}{% include 'store/_card.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<div class="shop-layout" id="products">
+    <aside class="filters">
+        <details class="filter-box" open>
+            <summary>Filters {% if filters_active %}<a href="{% url 'home' %}" class="clear-link">Clear all</a>{% endif %}</summary>
+            <form method="get" id="filters">
+                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                <div class="f-group">
+                    <h4>Category</h4>
+                    <label class="radio"><input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %}> All</label>
+                    {% for cat in categories %}
+                    <label class="radio"><input type="radio" name="category" value="{{ cat.slug }}" {% if selected_category == cat.slug %}checked{% endif %}> {{ cat.name }}</label>
+                    {% endfor %}
+                </div>
+                <div class="f-group">
+                    <h4>Price (₹)</h4>
+                    <div class="price-inputs">
+                        <input type="number" name="min_price" min="0" step="1" placeholder="Min" value="{{ min_price }}" aria-label="Minimum price">
+                        <span>–</span>
+                        <input type="number" name="max_price" min="0" step="1" placeholder="Max" value="{{ max_price }}" aria-label="Maximum price">
+                    </div>
+                </div>
+                <div class="f-group">
+                    <h4>Customer rating</h4>
+                    {% for n in "4321" %}
+                    <label class="radio"><input type="radio" name="min_rating" value="{{ n }}" {% if min_rating|stringformat:'s' == n %}checked{% endif %}> <span class="stars" style="--r:{{ n }}">★★★★★</span> &amp; up</label>
+                    {% endfor %}
+                    <label class="radio"><input type="radio" name="min_rating" value="" {% if not min_rating %}checked{% endif %}> Any</label>
+                </div>
+                <div class="f-group">
+                    <label class="radio"><input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}> In stock only</label>
+                </div>
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <button type="submit" class="btn btn-block">Apply filters</button>
+            </form>
+        </details>
+    </aside>
+
+    <section class="results">
+        <div class="toolbar">
+            <div>
+                <h2 class="results-title">{% if query %}Results for “{{ query }}”{% elif selected_category %}{{ selected_category|capfirst }}{% else %}All products{% endif %}</h2>
+                <span class="muted small">{{ total }} item{{ total|pluralize }}</span>
+            </div>
+            <label class="sort">Sort by
+                <select name="sort" form="filters" data-autosubmit>
+                    {% for value, label in sort_choices %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </label>
+        </div>
+
+        {% if filters_active %}
+        <div class="chips">
+            {% if query %}<span class="chip">“{{ query }}”</span>{% endif %}
+            {% if selected_category %}<span class="chip">{{ selected_category }}</span>{% endif %}
+            {% if min_price %}<span class="chip">Min ₹{{ min_price }}</span>{% endif %}
+            {% if max_price %}<span class="chip">Max ₹{{ max_price }}</span>{% endif %}
+            {% if min_rating %}<span class="chip">{{ min_rating }}★ &amp; up</span>{% endif %}
+            {% if in_stock %}<span class="chip">In stock</span>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="product-grid">
+            {% for product in page_obj %}{% include 'store/_card.html' %}
+            {% empty %}
+            <div class="empty" style="grid-column:1/-1">
+                <div class="big">🔍</div>
+                <h3>No products found</h3>
+                <p>Try removing a filter or searching for something else.</p>
+                <a href="{% url 'home' %}" class="btn">Clear filters</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if page_obj.has_previous %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page_obj.previous_page_number }}#products">‹ Prev</a>{% endif %}
+            {% for n in page_range %}
+                {% if n is None %}<span class="dots">…</span>
+                {% elif n == page_obj.number %}<span class="current">{{ n }}</span>
+                {% else %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ n }}#products">{{ n }}</a>{% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page_obj.next_page_number }}#products">Next ›</a>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
+</div>
+
+{% if recent %}
+<section class="recent">
+    <div class="section-head"><h2>Recently viewed</h2></div>
+    <div class="product-grid">{% for product in recent %}{% include 'store/_card.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

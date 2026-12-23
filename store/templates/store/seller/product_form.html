@@ -1,0 +1,16 @@
+{% extends 'store/seller/base.html' %}
+{% block seller %}
+<h1 class="page-title">{% if product %}Edit product{% else %}Add product{% endif %}</h1>
+<form method="post" class="panel" style="max-width:640px">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="field {% if field.errors %}has-error{% endif %}" {% if field.name == 'is_active' %}style="display:flex;gap:10px;align-items:center"{% endif %}>
+        {% if field.name == 'is_active' %}{{ field }}<label for="{{ field.id_for_label }}" style="margin:0">Visible in the shop</label>
+        {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+        {% for e in field.errors %}<small class="err">{{ e }}</small>{% endfor %}
+        {% if field.name == 'image_url' %}<small class="muted">Optional. Leave empty to show an auto-generated tile.</small>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="action-row"><button type="submit" class="btn">Save product</button><a href="{% url 'seller_products' %}" class="btn btn-outline">Cancel</a></div>
+</form>
+{% endblock %}

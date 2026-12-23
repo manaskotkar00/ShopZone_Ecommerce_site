@@ -1,0 +1,52 @@
+{% extends 'store/seller/base.html' %}
+{% block title %}Order #{{ order.id }} - Store{% endblock %}
+{% block seller %}
+<div class="section-head">
+    <h1 class="page-title" style="margin:0">Order #{{ order.id }} <span class="status status-{{ order.status }}">{{ order.status }}</span></h1>
+    <button type="button" class="btn btn-outline btn-small no-print" onclick="window.print()">🖨️ Print packing slip</button>
+</div>
+<p class="muted">Placed {{ order.created_at|date:"d M Y, h:i A" }} by @{{ order.user.username }}{% if order.user.email %} · {{ order.user.email }}{% endif %}</p>
+
+<div class="timeline" style="margin:16px 0 8px">{% for label, done in order.status_steps %}<div class="step {% if done %}done{% endif %}">{{ label }}</div>{% endfor %}</div>
+
+<div class="seller-cols">
+    <div class="panel">
+        <h2>Items</h2>
+        <table class="data-table">
+            <tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+            {% for it in order.items.all %}
+            <tr><td>{{ it.product.name }}</td><td>{{ it.quantity }}</td><td>₹{{ it.price }}</td><td>₹{% widthratio it.quantity 1 it.price %}</td></tr>
+            {% endfor %}
+            <tr><td colspan="3" style="text-align:right"><b>Order total</b></td><td><b>₹{{ order.total_amount }}</b></td></tr>
+        </table>
+        <h2 style="margin-top:20px">Ship to</h2>
+        <p><b>{{ order.full_name }}</b><br>{{ order.address|linebreaksbr }}<br>{{ order.city }} - {{ order.pincode }}</p>
+        <p class="muted small">Payment: Cash on delivery</p>
+    </div>
+    <div>
+        <div class="panel no-print">
+            <h2>Update status</h2>
+            {% if order.allowed_next %}
+            <form method="post" action="{% url 'seller_order_status' order.pk %}">
+                {% csrf_token %}
+                <div class="field"><label for="note">Note (optional, e.g. courier / tracking no.)</label><input type="text" id="note" name="note" maxlength="200"></div>
+                <div class="action-row">
+                    {% for nxt in order.allowed_next %}
+                    <button type="submit" name="status" value="{{ nxt }}" class="btn {% if nxt == 'Cancelled' %}btn-outline{% else %}btn-green{% endif %}" {% if nxt == 'Cancelled' %}onclick="return confirm('Cancel this order? Items go back into stock.')"{% endif %}>
+                        {% if nxt == 'Processing' %}✓ Accept order{% elif nxt == 'Shipped' %}🚚 Mark shipped{% elif nxt == 'Delivered' %}✅ Mark delivered{% else %}✕ Cancel order{% endif %}
+                    </button>
+                    {% endfor %}
+                </div>
+            </form>
+            {% else %}<p class="muted">This order is {{ order.status|lower }}. No further changes.</p>{% endif %}
+        </div>
+        <div class="panel" style="margin-top:16px">
+            <h2>History</h2>
+            <ul class="event-list">
+                {% for ev in order.events.all %}<li><b>{{ ev.status }}</b>{% if ev.note %} · {{ ev.note }}{% endif %}<br><span class="muted small">{{ ev.created_at|date:"d M, h:i A" }}{% if ev.by %} · by {{ ev.by.username }}{% endif %}</span></li>
+                {% empty %}<li class="muted">No history recorded.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

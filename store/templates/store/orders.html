@@ -1,0 +1,30 @@
+{% extends 'store/base.html' %}
+{% block title %}My orders - ShopZone{% endblock %}
+{% block content %}
+<h1 class="page-title">My orders</h1>
+{% for order in orders %}
+<div class="order-card">
+    <div class="order-header">
+        <span><strong>Order #{{ order.id }}</strong> <span class="muted">· {{ order.created_at|date:"d M Y" }}</span></span>
+        <span><span class="status status-{{ order.status }}">{{ order.status }}</span> &nbsp; <strong>₹{{ order.total_amount }}</strong></span>
+    </div>
+    <div class="order-body">
+        <div class="timeline">
+            {% for label, done in order.status_steps %}<div class="step {% if done %}done{% endif %}">{{ label }}</div>{% endfor %}
+        </div>
+        {% for item in order.items.all %}
+            <div class="order-item"><span>{{ item.product.name }} × {{ item.quantity }}</span><span>₹{{ item.price }}</span></div>
+        {% endfor %}
+        <p class="muted" style="margin-top:10px;font-size:13px">Delivering to {{ order.full_name }}, {{ order.city }} - {{ order.pincode }}</p>
+        {% if order.events.all %}
+        <ul class="event-list">{% for ev in order.events.all %}<li><b>{{ ev.status }}</b>{% if ev.note %} · {{ ev.note }}{% endif %} <span class="muted">· {{ ev.created_at|date:"d M, h:i A" }}</span></li>{% endfor %}</ul>
+        {% endif %}
+        {% if order.status == 'Pending' %}
+        <form method="post" action="{% url 'cancel_order' order.pk %}" onsubmit="return confirm('Cancel this order?');" style="margin-top:12px">{% csrf_token %}<button type="submit" class="btn btn-outline btn-small">Cancel order</button></form>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="empty"><div class="big">📦</div><h3>No orders yet</h3><p>When you place an order, it will show up here.</p><a href="{% url 'home' %}" class="btn">Start shopping</a></div>
+{% endfor %}
+{% endblock %}

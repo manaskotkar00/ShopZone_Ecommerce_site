@@ -1,0 +1,18 @@
+{% extends 'store/base.html' %}
+{% block title %}Store dashboard - ShopZone{% endblock %}
+{% block main %}
+<div class="seller-shell">
+    <aside class="seller-nav">
+        <p class="seller-title">Store panel</p>
+        <a href="{% url 'seller_dashboard' %}" class="{% if active == 'dashboard' %}on{% endif %}">📊 Dashboard</a>
+        <a href="{% url 'seller_orders' %}" class="{% if active == 'orders' %}on{% endif %}">📦 Orders <span class="cart-badge" id="pending-badge" {% if not pending_orders %}hidden{% endif %}>{{ pending_orders }}</span></a>
+        <a href="{% url 'seller_products' %}" class="{% if active == 'products' %}on{% endif %}">🏷️ Products</a>
+        <a href="{% url 'seller_product_new' %}" class="{% if active == 'add' %}on{% endif %}">➕ Add product</a>
+        <a href="{% url 'home' %}">🛍️ View shop</a>
+        {% if user.is_superuser %}<a href="/admin/">⚙️ Django admin</a>{% endif %}
+    </aside>
+    <section class="seller-main" data-seller-page data-poll-url="{% url 'seller_pending_count' %}">
+        {% block seller %}{% endblock %}
+    </section>
+</div>
+{% endblock %}

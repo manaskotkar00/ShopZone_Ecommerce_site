@@ -1,0 +1,37 @@
+{% extends 'store/seller/base.html' %}
+{% block seller %}
+<div class="section-head"><h1 class="page-title" style="margin:0">Products</h1><a href="{% url 'seller_product_new' %}" class="btn btn-small">➕ Add product</a></div>
+<div class="tabs" style="margin-top:14px">
+    <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="{% if not show %}on{% endif %}">All</a>
+    <a href="?show=low{% if q %}&amp;q={{ q|urlencode }}{% endif %}" class="{% if show == 'low' %}on{% endif %}">Low stock</a>
+    <a href="?show=out{% if q %}&amp;q={{ q|urlencode }}{% endif %}" class="{% if show == 'out' %}on{% endif %}">Out of stock</a>
+    <a href="?show=hidden{% if q %}&amp;q={{ q|urlencode }}{% endif %}" class="{% if show == 'hidden' %}on{% endif %}">Hidden</a>
+</div>
+<form method="get" class="inline-search">
+    {% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search products or category"><button class="btn btn-small" type="submit">Search</button>
+</form>
+<div class="panel table-scroll" style="padding:0">
+<table class="data-table">
+    <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>
+    {% for p in page_obj %}
+    <tr class="{% if not p.is_active %}dim{% endif %}">
+        <td><a href="{% url 'seller_product_edit' p.pk %}"><b>{{ p.name }}</b></a>{% if not p.is_active %} <span class="status">Hidden</span>{% endif %}</td>
+        <td>{{ p.category.name }}</td><td>₹{{ p.price }}</td>
+        <td><form method="post" action="{% url 'seller_product_stock' p.pk %}" class="stock-row" style="padding:0">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input type="number" name="stock" min="0" value="{{ p.stock }}" aria-label="Stock" class="{% if p.stock == 0 %}zero{% elif p.stock <= LOW_STOCK %}low{% endif %}">
+            <button class="btn btn-small btn-outline" type="submit">Save</button></form></td>
+        <td><a href="{% url 'seller_product_edit' p.pk %}">Edit</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="5" class="muted" style="padding:28px;text-align:center">No products match.</td></tr>{% endfor %}
+</table>
+</div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination">
+    {% if page_obj.has_previous %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">‹ Prev</a>{% endif %}
+    <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next ›</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

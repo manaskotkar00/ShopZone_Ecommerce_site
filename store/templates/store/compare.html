@@ -1,0 +1,30 @@
+{% extends 'store/base.html' %}
+{% block title %}Compare products - ShopZone{% endblock %}
+{% block content %}
+<div class="section-head">
+    <h1 class="page-title" style="margin:0">Compare products</h1>
+    {% if products %}<form method="post" action="{% url 'compare_clear' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'compare' %}"><button class="link-btn">Clear all</button></form>{% endif %}
+</div>
+{% if products|length >= 2 %}
+<div class="table-scroll">
+<table class="compare-table">
+    <tr><th></th>{% for p in products %}<td>
+        <a href="{% url 'product_detail' p.pk %}"><img src="{{ p.display_image }}" alt="{{ p.name }}"></a>
+        <a href="{% url 'product_detail' p.pk %}" class="name">{{ p.name }}</a>
+        <form method="post" action="{% url 'compare_toggle' p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'compare' %}"><button class="link-btn">Remove</button></form>
+    </td>{% endfor %}</tr>
+    <tr><th>Price</th>{% for p in products %}<td class="{% if p.is_cheapest %}winner{% endif %}"><b>₹{{ p.price }}</b>{% if p.is_cheapest %}<span class="win-tag">Lowest price</span>{% endif %}</td>{% endfor %}</tr>
+    <tr><th>Rating</th>{% for p in products %}<td class="{% if p.is_top_rated %}winner{% endif %}">
+        {% if p.rating_count %}<span class="stars" style="--r:{{ p.rating_avg|stringformat:'.1f' }}">★★★★★</span> {{ p.rating_avg|floatformat:1 }} ({{ p.rating_count }}){% if p.is_top_rated %}<span class="win-tag">Top rated</span>{% endif %}{% else %}<span class="muted">No reviews</span>{% endif %}</td>{% endfor %}</tr>
+    <tr><th>Category</th>{% for p in products %}<td>{{ p.category.name }}</td>{% endfor %}</tr>
+    <tr><th>Availability</th>{% for p in products %}<td>{% if p.stock == 0 %}<span class="stock-out">Out of stock</span>{% elif p.stock <= 5 %}<span class="stock-low">Only {{ p.stock }} left</span>{% else %}<span class="stock-ok">In stock</span>{% endif %}</td>{% endfor %}</tr>
+    <tr><th>About</th>{% for p in products %}<td class="small">{{ p.description }}</td>{% endfor %}</tr>
+    <tr><th></th>{% for p in products %}<td>{% if p.stock > 0 %}<a href="{% url 'add_to_cart' p.pk %}" class="btn btn-small">Add to cart</a>{% endif %}</td>{% endfor %}</tr>
+</table>
+</div>
+{% elif products %}
+<div class="empty"><div class="big">⇄</div><h3>Add one more product</h3><p>Pick at least two products to compare them side by side.</p><a href="{% url 'home' %}" class="btn">Browse products</a></div>
+{% else %}
+<div class="empty"><div class="big">⇄</div><h3>Nothing to compare yet</h3><p>Use the “Compare” button on products (up to 3).</p><a href="{% url 'home' %}" class="btn">Browse products</a></div>
+{% endif %}
+{% endblock %}

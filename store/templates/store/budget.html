@@ -1,0 +1,29 @@
+{% extends 'store/base.html' %}
+{% block title %}Budget Mode - ShopZone{% endblock %}
+{% block content %}
+<h1 class="page-title">Budget Mode</h1>
+<p class="muted">Tell us your budget. We pick up to one product from each category, covering as many as we can, then preferring better ratings.</p>
+<form method="get" class="panel budget-form">
+    <div class="field"><label for="budget">Your budget (₹)</label>
+        <input type="number" id="budget" name="budget" min="1" step="1" value="{{ budget }}" placeholder="5000" required></div>
+    <p>Categories (leave all unticked for any)</p>
+    <div class="budget-cats">{% for c in categories %}<label><input type="checkbox" name="cat" value="{{ c.slug }}" {% if c.slug in chosen %}checked{% endif %}> {{ c.name }}</label>{% endfor %}</div>
+    <button type="submit" class="btn">Find my basket</button>
+    {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+</form>
+{% if done %}
+{% if items %}
+<section class="panel">
+    <h2>₹{{ total|floatformat:"-2" }} spent, ₹{{ left|floatformat:"-2" }} left</h2>
+    {% for p in items %}
+    <div class="budget-row"><img src="{{ p.display_image }}" alt="">
+        <div><a href="{% url 'product_detail' p.pk %}">{{ p.name }}</a><br><span class="muted small">{{ p.category.name }}</span></div>
+        <b>₹{{ p.price|floatformat:"-2" }}</b></div>
+    {% endfor %}
+    <form method="post" action="{% url 'budget_add' %}">{% csrf_token %}
+        {% for p in items %}<input type="hidden" name="id" value="{{ p.pk }}">{% endfor %}
+        <button type="submit" class="btn btn-buy">Add all to cart</button></form>
+</section>
+{% else %}<div class="empty"><h3>Nothing fits this budget</h3><p>Raise the budget or tick more categories.</p></div>{% endif %}
+{% endif %}
+{% endblock %}

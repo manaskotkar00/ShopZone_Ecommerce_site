@@ -1,0 +1,37 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout - ShopZone{% endblock %}
+{% block content %}
+<h1 class="page-title">Checkout</h1>
+<div class="checkout-grid">
+    <form method="post" class="panel">
+        {% csrf_token %}
+        <h2>Delivery details</h2>
+        <p class="muted" style="margin-bottom:18px">Where should we send your order?</p>
+        <div class="field {% if form.full_name.errors %}has-error{% endif %}"><label for="id_full_name">Full name</label>
+            <input type="text" id="id_full_name" name="full_name" value="{{ form.full_name.value|default:'' }}" required>
+            {% for e in form.full_name.errors %}<small class="err">{{ e }}</small>{% endfor %}</div>
+        <div class="field {% if form.address.errors %}has-error{% endif %}"><label for="id_address">Shipping address</label>
+            <textarea id="id_address" name="address" rows="3" required>{{ form.address.value|default:'' }}</textarea>
+            {% for e in form.address.errors %}<small class="err">{{ e }}</small>{% endfor %}</div>
+        <div class="field-row">
+            <div class="field {% if form.city.errors %}has-error{% endif %}"><label for="id_city">City</label>
+                <input type="text" id="id_city" name="city" value="{{ form.city.value|default:'' }}" required>
+                {% for e in form.city.errors %}<small class="err">{{ e }}</small>{% endfor %}</div>
+            <div class="field {% if form.pincode.errors %}has-error{% endif %}"><label for="id_pincode">Pincode</label>
+                <input type="text" id="id_pincode" name="pincode" inputmode="numeric" maxlength="6" value="{{ form.pincode.value|default:'' }}" required>
+                {% for e in form.pincode.errors %}<small class="err">{{ e }}</small>{% endfor %}</div>
+        </div>
+        <h2 style="margin:8px 0 10px">Payment</h2>
+        <div class="pay-opt">💵 Cash on delivery</div>
+        <button type="submit" class="btn btn-block" style="margin-top:20px">Place order · ₹{{ total }}</button>
+    </form>
+    <aside class="cart-summary">
+        <h3>Your items</h3>
+        {% for item in items %}
+        <div class="mini-item"><img src="{{ item.product.display_image }}" alt=""><span class="grow">{{ item.product.name }} × {{ item.quantity }}</span><b>₹{{ item.subtotal }}</b></div>
+        {% endfor %}
+        <div class="sum-row"><span>Delivery</span><span class="free">Free</span></div>
+        <div class="sum-row total"><span>Total</span><span>₹{{ total }}</span></div>
+    </aside>
+</div>
+{% endblock %}

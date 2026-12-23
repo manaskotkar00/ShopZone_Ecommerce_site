@@ -1,0 +1,36 @@
+<article class="product-card">
+    <div class="card-img-wrap">
+        <a href="{% url 'product_detail' product.pk %}" class="card-img">
+            <img src="{{ product.display_image }}" alt="{{ product.name }}" loading="lazy">
+            {% if product.discount_percent %}<span class="price-tag">{{ product.discount_percent }}% off</span>{% endif %}
+            {% if product.stock == 0 %}<span class="badge out">Out of stock</span>
+            {% elif product.stock <= 5 %}<span class="badge low">Only {{ product.stock }} left</span>{% endif %}
+        </a>
+        <form method="post" action="{% url 'toggle_wishlist' product.pk %}" class="wish-form">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="icon-btn {% if product.pk in wishlist_ids %}on{% endif %}" aria-label="Toggle wishlist" title="Wishlist">{% if product.pk in wishlist_ids %}♥{% else %}♡{% endif %}</button>
+        </form>
+    </div>
+    <div class="card-body">
+        <span class="category-tag">{{ product.category.name }}</span>
+        <h3><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h3>
+        <div class="rating-line">
+            {% if product.rating_count %}
+                <span class="stars" style="--r:{{ product.rating_avg|stringformat:'.1f' }}">★★★★★</span>
+                <span class="muted small">{{ product.rating_avg|floatformat:1 }} ({{ product.rating_count }})</span>
+            {% else %}<span class="muted small">No reviews yet</span>{% endif %}
+        </div>
+        <p class="price">₹{{ product.price|floatformat:"-2" }}{% if product.discount_percent %} <s class="mrp">₹{{ product.mrp|floatformat:"-2" }}</s> <span class="off">{{ product.discount_percent }}% off</span>{% endif %}</p>
+        <div class="card-foot">
+            {% if product.stock == 0 %}
+                <span class="btn btn-block btn-disabled">Unavailable</span>
+            {% else %}
+                <a href="{% url 'add_to_cart' product.pk %}" class="btn btn-block">Add to cart</a>
+            {% endif %}
+            <form method="post" action="{% url 'compare_toggle' product.pk %}" class="compare-form">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="link-btn {% if product.pk in compare_ids %}on{% endif %}">{% if product.pk in compare_ids %}✓ In compare{% else %}⇄ Compare{% endif %}</button>
+            </form>
+        </div>
+    </div>
+</article>

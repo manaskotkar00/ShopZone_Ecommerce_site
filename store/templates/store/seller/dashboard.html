@@ -1,0 +1,57 @@
+{% extends 'store/seller/base.html' %}
+{% block seller %}
+<h1 class="page-title">Dashboard</h1>
+
+<div class="stat-grid">
+    <div class="stat"><span class="muted small">Today's orders</span><b>{{ today_orders }}</b></div>
+    <div class="stat"><span class="muted small">Today's revenue</span><b>₹{{ today_revenue }}</b></div>
+    <a class="stat {% if pending %}alert{% endif %}" href="{% url 'seller_orders' %}?status=Pending"><span class="muted small">New orders to accept</span><b>{{ pending }}</b></a>
+    <a class="stat" href="{% url 'seller_orders' %}?status=Processing"><span class="muted small">Ready to ship</span><b>{{ to_ship }}</b></a>
+</div>
+
+<div class="seller-cols">
+    <div class="panel">
+        <h2>Sales, last 7 days</h2>
+        <div class="bars">
+            {% for d in days %}
+            <div class="bar-col" title="{{ d.date|date:'d M' }}: ₹{{ d.rev }} from {{ d.n }} order{{ d.n|pluralize }}">
+                <span class="bar-val">{% if d.rev %}₹{{ d.rev|floatformat:0 }}{% endif %}</span>
+                <div class="bar-fill" style="height:{{ d.pct }}%"></div>
+                <span class="bar-lbl">{{ d.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="muted small" style="margin-top:12px">Last 30 days: <b>₹{{ month_revenue }}</b> from {{ month_orders }} order{{ month_orders|pluralize }} (average ₹{{ avg_order|floatformat:0 }}). Cancelled orders are not counted.</p>
+    </div>
+    <div class="panel">
+        <h2>Low stock <span class="muted small">(≤ {{ LOW_STOCK }})</span></h2>
+        {% for p in low_stock %}
+        <form method="post" action="{% url 'seller_product_stock' p.pk %}" class="stock-row">
+            {% csrf_token %}<input type="hidden" name="next" value="{% url 'seller_dashboard' %}">
+            <a href="{% url 'seller_product_edit' p.pk %}" class="grow">{{ p.name }}</a>
+            <input type="number" name="stock" min="0" value="{{ p.stock }}" aria-label="Stock for {{ p.name }}" class="{% if p.stock == 0 %}zero{% endif %}">
+            <button class="btn btn-small" type="submit">Save</button>
+        </form>
+        {% empty %}<p class="muted">All products are well stocked. 🎉</p>{% endfor %}
+    </div>
+</div>
+
+<div class="seller-cols">
+    <div class="panel">
+        <h2>Recent orders</h2>
+        <table class="data-table">
+            <tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr>
+            {% for o in recent_orders %}
+            <tr><td>{{ o.id }}</td><td>{{ o.full_name }}<br><span class="muted small">{{ o.created_at|date:"d M, h:i A" }}</span></td><td>₹{{ o.total_amount }}</td>
+                <td><span class="status status-{{ o.status }}">{{ o.status }}</span></td><td><a href="{% url 'seller_order_detail' o.pk %}">Open</a></td></tr>
+            {% empty %}<tr><td colspan="5" class="muted">No orders yet. They will appear here the moment a customer orders.</td></tr>{% endfor %}
+        </table>
+    </div>
+    <div class="panel">
+        <h2>Best sellers <span class="muted small">(30 days)</span></h2>
+        {% for t in top_products %}
+        <div class="stock-row"><span class="grow">{{ forloop.counter }}. {{ t.product__name }}</span><b>{{ t.units }} sold</b><span class="muted small">₹{{ t.revenue }}</span></div>
+        {% empty %}<p class="muted">No sales yet.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}
